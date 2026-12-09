@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Park-Kino</string>
+    <string name="touch_desc">Erlaubt Park-Kino, Berührungen vom Autodisplay an das gespiegelte Handy weiterzugeben. Park-Kino liest dabei keine Bildschirminhalte aus.</string>
+</resources>

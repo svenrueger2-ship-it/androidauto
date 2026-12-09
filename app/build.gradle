@@ -1,0 +1,53 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'de.parkkino'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'de.parkkino'
+        minSdk 26
+        targetSdk 35
+        versionCode 5
+        versionName '2.1'
+    }
+
+    // Signierschlüssel liegt NICHT im Repo: app/parkkino.jks + keystore.properties lokal ablegen
+    def ksProps = new Properties()
+    def ksFile = rootProject.file('keystore.properties')
+    if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+
+    signingConfigs {
+        release {
+            storeFile file(ksProps.getProperty('storeFile', 'parkkino.jks'))
+            storePassword ksProps.getProperty('storePassword', '')
+            keyAlias ksProps.getProperty('keyAlias', 'parkkino')
+            keyPassword ksProps.getProperty('keyPassword', '')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.car.app:app:1.4.0'
+    implementation 'androidx.car.app:app-projected:1.4.0'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+}
+
+// Kotlin-Standardbibliotheken auf eine Version bringen (sonst doppelte Klassen)
+dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+}
