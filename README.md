@@ -5,7 +5,7 @@ plus Spiegeln des Handy-Bildschirms. Während der Fahrt wird das Bild ausgeblend
 
 ## Download
 
-Neueste Version: **[Releases](https://github.com/svenrueger2-ship-it/androidauto/releases/latest)** → `ParkKino-<Nummer>.apk`
+Neueste Version: **[update/ParkKino.apk](https://raw.githubusercontent.com/svenrueger2-ship-it/androidauto/main/update/ParkKino.apk)** (direkt am Handy antippen zum Herunterladen)
 
 Park-Kino sucht selbst nach Updates (Knopf „Jetzt aktualisieren“ in der App).
 
@@ -25,5 +25,6 @@ Park-Kino sucht selbst nach Updates (Knopf „Jetzt aktualisieren“ in der App)
 ./gradlew assembleRelease
 ```
 
-Neue Version veröffentlichen: `versionCode` in `app/build.gradle` erhöhen, bauen und als Release
-mit der Datei `ParkKino-<versionCode>.apk` hochladen. Die App erkennt das Update an dieser Nummer.
+Neue Version veröffentlichen: `versionCode` in `app/build.gradle` erhöhen, bauen, die APK als
+`update/ParkKino.apk` ablegen und in `update/version.json` `versionCode`, `versionName` und `notes`
+anpassen. Die App vergleicht `versionCode` und bietet das Update an.

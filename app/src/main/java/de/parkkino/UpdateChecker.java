@@ -6,7 +6,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.os.Build;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -16,15 +15,14 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Arrays;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Sucht auf GitHub nach neuen Park-Kino-Versionen und lädt sie herunter. */
 final class UpdateChecker {
 
     static final String REPO = "svenrueger2-ship-it/androidauto";
-    static final String LATEST = "https://api.github.com/repos/" + REPO + "/releases/latest";
-    static final String RELEASES_PAGE = "https://github.com/" + REPO + "/releases/latest";
+    /** Versionsdatei im Repo: {"versionCode":5,"versionName":"2.1","apk":"...","notes":"..."} */
+    static final String VERSION_URL =
+            "https://raw.githubusercontent.com/" + REPO + "/main/update/version.json";
 
     static final class Info {
         int code;
@@ -44,29 +42,22 @@ final class UpdateChecker {
         }
     }
 
-    /** Neueste Version auf GitHub (Asset "ParkKino-<versionCode>.apk"), oder null. */
+    /** Neueste Version laut update/version.json im GitHub-Repo, oder null. */
     static Info fetchLatest() throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(LATEST).openConnection();
-        c.setRequestProperty("Accept", "application/vnd.github+json");
+        HttpURLConnection c = (HttpURLConnection) new URL(VERSION_URL + "?t="
+                + (System.currentTimeMillis() / 60000)).openConnection();
+        c.setUseCaches(false);
         c.setConnectTimeout(10000);
         c.setReadTimeout(15000);
         try (InputStream in = c.getInputStream()) {
-            JSONObject rel = new JSONObject(new String(readAll(in), "UTF-8"));
-            JSONArray assets = rel.getJSONArray("assets");
-            Pattern p = Pattern.compile("ParkKino-(\\d+)\\.apk");
-            for (int i = 0; i < assets.length(); i++) {
-                JSONObject a = assets.getJSONObject(i);
-                Matcher m = p.matcher(a.optString("name"));
-                if (m.matches()) {
-                    Info info = new Info();
-                    info.code = Integer.parseInt(m.group(1));
-                    info.apkUrl = a.getString("browser_download_url");
-                    info.name = rel.optString("name", rel.optString("tag_name"));
-                    info.notes = rel.optString("body", "");
-                    return info;
-                }
-            }
-            return null;
+            JSONObject o = new JSONObject(new String(readAll(in), "UTF-8"));
+            Info info = new Info();
+            info.code = o.getInt("versionCode");
+            info.name = o.optString("versionName", String.valueOf(info.code));
+            info.apkUrl = o.getString("apk");
+            info.notes = o.optString("notes", "");
+            if (!info.apkUrl.startsWith("https://")) return null;
+            return info;
         } finally {
             c.disconnect();
         }
