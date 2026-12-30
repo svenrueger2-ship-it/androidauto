@@ -32,6 +32,13 @@ public final class MirrorManager {
 
     public void setListener(Listener l) { listener = l; }
 
+    /** Nur abmelden, wenn l noch der aktuelle Zuhörer ist. @return true, wenn abgemeldet */
+    public boolean removeListener(Listener l) {
+        if (listener != l) return false;
+        listener = null;
+        return true;
+    }
+
     private void changed() {
         main.post(() -> { if (listener != null) listener.onMirrorChanged(); });
     }

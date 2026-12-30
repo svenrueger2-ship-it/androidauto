@@ -1,11 +1,5 @@
 package de.parkkino;
 
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.Typeface;
-
 import androidx.annotation.NonNull;
 import androidx.car.app.CarContext;
 import androidx.car.app.CarToast;
@@ -22,19 +16,25 @@ import androidx.core.graphics.drawable.IconCompat;
 public class AppsScreen extends Screen {
 
     private final BrowserSurface browser;
+    private final int offset;
 
     public AppsScreen(@NonNull CarContext ctx, BrowserSurface browser) {
+        this(ctx, browser, 0);
+    }
+
+    private AppsScreen(@NonNull CarContext ctx, BrowserSurface browser, int offset) {
         super(ctx);
         this.browser = browser;
+        this.offset = offset;
     }
 
     @NonNull
     @Override
     public Template onGetTemplate() {
-        ItemList.Builder list = new ItemList.Builder();
+        java.util.List<GridItem> all = new java.util.ArrayList<>();
 
         boolean mirror = MirrorManager.get().isActive();
-        list.addItem(new GridItem.Builder()
+        all.add(new GridItem.Builder()
                 .setTitle(mirror ? "Spiegeln aus" : "Handy spiegeln")
                 .setImage(BrowserScreen.icon(getCarContext(), R.drawable.ic_cast), GridItem.IMAGE_TYPE_LARGE)
                 .setOnClickListener(() -> {
@@ -43,28 +43,68 @@ public class AppsScreen extends Screen {
                     } else {
                         MenuScreen.askPhoneForMirror(getCarContext());
                     }
-                    getScreenManager().pop();
+                    getScreenManager().popToRoot();
                 })
+                .build());
+        all.add(new GridItem.Builder()
+                .setTitle("Radio")
+                .setImage(BrowserScreen.icon(getCarContext(), R.drawable.ic_radio), GridItem.IMAGE_TYPE_LARGE)
+                .setOnClickListener(() -> getScreenManager().push(new RadioScreen(getCarContext(), browser, 0)))
+                .build());
+        all.add(new GridItem.Builder()
+                .setTitle("Podcasts")
+                .setImage(BrowserScreen.icon(getCarContext(), R.drawable.ic_podcast), GridItem.IMAGE_TYPE_LARGE)
+                .setOnClickListener(() -> getScreenManager().push(new PodcastScreen(getCarContext(), browser, 0)))
                 .build());
 
         for (Prefs.Fav f : browser.prefs().favorites()) {
-            list.addItem(tile(f.title, 0xFFFFA000, () -> browser.open(f.url, null)));
+            all.add(tile(f.title, 0xFFFFA000, f.url, () -> browser.open(f.url, null)));
         }
         for (Services.Service s : Services.ALL) {
-            list.addItem(tile(s.name, s.color, () -> browser.open(s.url, s.desktop)));
+            all.add(tile(s.name, s.color, s.url, () -> browser.open(s.url, s.desktop)));
+        }
+
+        // Nur so viele Kacheln, wie das Auto erlaubt – Rest auf der nächsten Seite
+        int limit = Paging.grid(getCarContext());
+        ItemList.Builder list = new ItemList.Builder();
+        int end = all.size();
+        boolean more = end - offset > limit;
+        if (more) end = offset + limit - 1;
+        for (int i = offset; i < end; i++) list.addItem(all.get(i));
+        if (more) {
+            final int next = end;
+            list.addItem(new GridItem.Builder()
+                    .setTitle("Mehr …")
+                    .setImage(BrowserScreen.icon(getCarContext(), R.drawable.ic_more), GridItem.IMAGE_TYPE_LARGE)
+                    .setOnClickListener(() -> { getScreenManager().pop(); getScreenManager().push(new AppsScreen(getCarContext(), browser, next)); })
+                    .build());
         }
 
         return new GridTemplate.Builder()
-                .setTitle("Apps")
+                .setTitle(offset == 0 ? "Apps" : "Apps (weiter)")
                 .setHeaderAction(Action.BACK)
                 .setSingleList(list.build())
                 .build();
     }
 
-    private GridItem tile(String name, int color, Runnable open) {
+    private boolean refreshPosted;
+
+    /** Ein Symbol ist fertig geladen – Kacheln einmal (gebündelt) neu zeichnen. */
+    private void iconArrived() {
+        if (refreshPosted) return;
+        refreshPosted = true;
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            refreshPosted = false;
+            invalidate();
+        }, 700);
+    }
+
+    private GridItem tile(String name, int color, String url, Runnable open) {
+        android.graphics.Bitmap real = SiteIcons.cached(getCarContext(), url);
+        if (real == null) SiteIcons.fetch(getCarContext(), url, this::iconArrived);
         return new GridItem.Builder()
                 .setTitle(name)
-                .setImage(letterIcon(name, color), GridItem.IMAGE_TYPE_LARGE)
+                .setImage(siteIcon(name, color, url, real), GridItem.IMAGE_TYPE_LARGE)
                 .setOnClickListener(() -> {
                     if (MirrorManager.get().isActive()) {
                         CarToast.makeText(getCarContext(), "Spiegeln ist an – zuerst \"Spiegeln aus\"",
@@ -72,27 +112,25 @@ public class AppsScreen extends Screen {
                         return;
                     }
                     open.run();
-                    getScreenManager().pop();
+                    getScreenManager().popToRoot();
                 })
                 .build();
     }
 
-    /** Runde Kachel mit Anfangsbuchstabe (keine Markenlogos). */
+    private static final java.util.Map<String, CarIcon> ICONS = new java.util.HashMap<>();
+
+    /** Buchstaben-Kachel in der Markenfarbe (z. B. für Radiosender), zwischengespeichert. */
     static CarIcon letterIcon(String name, int color) {
-        int size = 128;
-        Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(b);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(color);
-        c.drawCircle(size / 2f, size / 2f, size / 2f, p);
-        p.setColor(Color.WHITE);
-        p.setTypeface(Typeface.DEFAULT_BOLD);
-        String letters = name.length() > 1 && name.endsWith("+")
-                ? name.substring(0, 1) + "+" : name.substring(0, 1).toUpperCase();
-        p.setTextSize(letters.length() > 1 ? 54 : 64);
-        p.setTextAlign(Paint.Align.CENTER);
-        Paint.FontMetrics fm = p.getFontMetrics();
-        c.drawText(letters, size / 2f, size / 2f - (fm.ascent + fm.descent) / 2f, p);
-        return new CarIcon.Builder(IconCompat.createWithBitmap(b)).build();
+        return siteIcon(name, color, null, null);
+    }
+
+    /** Echtes Seiten-Symbol, falls schon geladen – sonst die Buchstaben-Kachel. */
+    static CarIcon siteIcon(String name, int color, String url, android.graphics.Bitmap real) {
+        String key = name + "#" + color + "#" + (real != null ? SiteIcons.key(url) + "@" + System.identityHashCode(real) : "-");
+        CarIcon cached = ICONS.get(key);
+        if (cached != null) return cached;
+        CarIcon icon = new CarIcon.Builder(IconCompat.createWithBitmap(SiteIcons.tile(name, color, real))).build();
+        ICONS.put(key, icon);
+        return icon;
     }
 }

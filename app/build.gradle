@@ -8,8 +8,8 @@ android {
         applicationId 'de.parkkino'
         minSdk 26
         targetSdk 35
-        versionCode 5
-        versionName '2.1'
+        versionCode 38
+        versionName '5.0'
     }
 
     // Signierschlüssel liegt NICHT im Repo: app/parkkino.jks + keystore.properties lokal ablegen
@@ -33,6 +33,18 @@ android {
         }
     }
 
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            returnDefaultValues = true
+            all {
+                systemProperty 'robolectric.logging', 'stdout'
+                systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2/'
+                systemProperty 'robolectric.dependency.repo.id', 'gcs-central'
+            }
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -43,8 +55,15 @@ dependencies {
     implementation 'androidx.car.app:app:1.4.0'
     implementation 'androidx.car.app:app-projected:1.4.0'
     implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'dev.rikka.shizuku:api:13.1.5'
     implementation 'dev.rikka.shizuku:provider:13.1.5'
+
+    // Testlauf: echte Android-Umgebung auf dem PC (Robolectric) + Auto-Bildschirme (app-testing)
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'androidx.car.app:app-testing:1.4.0'
+    testImplementation 'androidx.test:core:1.6.1'
 }
 
 // Kotlin-Standardbibliotheken auf eine Version bringen (sonst doppelte Klassen)

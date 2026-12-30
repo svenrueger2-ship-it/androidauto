@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "2.1",
+  "versionCode": 38,
+  "versionName": "5.0",
   "apk": "https://raw.githubusercontent.com/svenrueger2-ship-it/androidauto/main/update/ParkKino.apk",
-  "notes": "Neu: Update-Funktion direkt in der App."
+  "notes": "Das große Grafik-Update: neues Kino-Home im Auto mit Weiterschauen, Letzte Fahrt, eigene Autokino-Grafik, Farbschein im Sperrbild, neuer Kopf in der Handy-App"
 }

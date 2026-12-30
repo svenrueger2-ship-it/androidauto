@@ -16,13 +16,14 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Arrays;
 
-/** Sucht auf GitHub nach neuen Park-Kino-Versionen und lädt sie herunter. */
+/** Sucht nach neuen Park-Kino-Versionen (Codeberg, GitHub als Ersatz) und lädt sie herunter. */
 final class UpdateChecker {
 
-    static final String REPO = "svenrueger2-ship-it/androidauto";
-    /** Versionsdatei im Repo: {"versionCode":5,"versionName":"2.1","apk":"...","notes":"..."} */
-    static final String VERSION_URL =
-            "https://raw.githubusercontent.com/" + REPO + "/main/update/version.json";
+    /** Versionsdatei: {"versionCode":9,"versionName":"2.5","apk":"https://...","notes":"..."} */
+    static final String[] VERSION_URLS = {
+            "https://codeberg.org/Bakusa/parkkino/raw/branch/main/version.json",
+            "https://raw.githubusercontent.com/svenrueger2-ship-it/androidauto/main/update/version.json",
+    };
 
     static final class Info {
         int code;
@@ -42,13 +43,32 @@ final class UpdateChecker {
         }
     }
 
-    /** Neueste Version laut update/version.json im GitHub-Repo, oder null. */
+    /** Neueste Version von der ersten erreichbaren Quelle, oder null. */
     static Info fetchLatest() throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(VERSION_URL + "?t="
-                + (System.currentTimeMillis() / 60000)).openConnection();
+        Exception first = null;
+        for (String url : VERSION_URLS) {
+            try {
+                return fetchFrom(url);
+            } catch (Exception e) {
+                if (first == null) first = e;
+            }
+        }
+        throw first != null ? first : new Exception("Update-Server nicht erreichbar");
+    }
+
+    private static Info fetchFrom(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setUseCaches(false);
+        c.setRequestProperty("Cache-Control", "no-cache");
         c.setConnectTimeout(10000);
         c.setReadTimeout(15000);
+        int code = c.getResponseCode();
+        if (code != 200) {
+            c.disconnect();
+            throw new Exception(code == 404
+                    ? "Noch keine Update-Datei auf Codeberg (version.json fehlt)"
+                    : "Update-Server antwortet mit HTTP " + code);
+        }
         try (InputStream in = c.getInputStream()) {
             JSONObject o = new JSONObject(new String(readAll(in), "UTF-8"));
             Info info = new Info();

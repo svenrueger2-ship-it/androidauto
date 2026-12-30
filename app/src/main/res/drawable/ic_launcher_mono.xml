@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Leinwand mit ausgestanztem Play -->
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M35,30h38a3,3 0,0 1,3 3v20a3,3 0,0 1,-3 3h-38a3,3 0,0 1,-3 -3v-20a3,3 0,0 1,3 -3zM50,36.5L61.5,43L50,49.5z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M39,56h3v7h-3zM66,56h3v7h-3z" />
+    <!-- Auto mit ausgestanzter Heckscheibe und Rückleuchten -->
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M44,63h20q2.5,0 3.4,2.4l1.6,4.6l2,0.6q2,0.6 2,2.8v6.6q0,1.5 -1.5,1.5h-35q-1.5,0 -1.5,-1.5v-6.6q0,-2.2 2,-2.8l2,-0.6l1.6,-4.6q0.9,-2.4 3.4,-2.4zM45,65h18l2.2,5h-22.4zM37,73h7v2.6h-7zM64,73h7v2.6h-7zM49.5,76.5h9v2.6h-9z" />
+</vector>

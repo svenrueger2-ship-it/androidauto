@@ -1,30 +1,27 @@
 # Park-Kino
 
-Android-Auto-App für den Stand: YouTube, Mediatheken und andere Webseiten auf dem Autodisplay,
-plus Spiegeln des Handy-Bildschirms. Während der Fahrt wird das Bild ausgeblendet, der Ton läuft weiter.
+Android-Auto-App für den eigenen Wagen: Browser mit YouTube, Mediatheken, Radio und
+Handy-Spiegelung auf dem Autodisplay – **nur im Stand**. Während der Fahrt wird das Bild
+ausgeblendet, der Ton läuft weiter.
 
-## Download
+## Für die App-Updates
 
-Neueste Version: **[update/ParkKino.apk](https://raw.githubusercontent.com/svenrueger2-ship-it/androidauto/main/update/ParkKino.apk)** (direkt am Handy antippen zum Herunterladen)
+- `version.json` – aktuelle Version (die App fragt diese Datei ab)
+- `ParkKino.apk` – die aktuelle App
 
-Park-Kino sucht selbst nach Updates (Knopf „Jetzt aktualisieren“ in der App).
+## Funktionen
 
-## Installation (kurz)
+- Kacheln für YouTube, Netflix, Prime Video, Disney+, YouTube Music, Twitch, Spotify, ARD, ARD Audiothek, ZDF, Arte, 3sat, Pluto TV, SoundCloud, Deezer, Joyn, RTL+, Google, Radio und eigene Favoriten
+- Bis zu 4 Tabs, Verlauf, Weiterschauen an der letzten Stelle
+- Video-Knöpfe in der Leiste (⏪ ▶/❚❚ ⏩), Medien-Benachrichtigung, Ton im Hintergrund
+- Bildschirmtastatur, Vollbild, Zoom, Desktop-Modus, Dunkelmodus, Lautstärke-Ausgleich
+- Handy-Bildschirm aufs Auto spiegeln
+- Tempo 0,75× bis 2×, Schlaf-Timer, Werbeblöcke in YouTube-Videos überspringen (SponsorBlock)
+- Nachtmodus automatisch nach Tag/Nacht des Autos
+- Podcasts, Warteschlange, Parkuhr, Klang-Einstellungen, große Untertitel
+- Fahrsperre: automatisch über GPS des Handys, ohne GPS-Daten über den Tacho des Autos; große Geschwindigkeitsanzeige
 
-1. APK installieren.
-2. Shizuku starten, in Park-Kino „1. Für Android Auto freischalten“ tippen → „Aktualisieren“.
-   Das grüne ✔ zeigt, dass Android Auto die App anzeigt.
-3. „2. Berechtigungen erteilen“.
-4. Android Auto → 10× auf „Version“ → ⋮ → Entwicklereinstellungen → „Unbekannte Quellen“.
+## Selbst bauen
 
-## Bauen
-
-```
-# app/parkkino.jks und keystore.properties (storeFile, storePassword, keyAlias, keyPassword)
-# lokal ablegen – beides liegt bewusst nicht im Repo.
-./gradlew assembleRelease
-```
-
-Neue Version veröffentlichen: `versionCode` in `app/build.gradle` erhöhen, bauen, die APK als
-`update/ParkKino.apk` ablegen und in `update/version.json` `versionCode`, `versionName` und `notes`
-anpassen. Die App vergleicht `versionCode` und bietet das Update an.
+Android SDK 35, dann `./gradlew assembleRelease`. Zum Signieren eine eigene
+`keystore.properties` anlegen (steht absichtlich nicht im Repo).

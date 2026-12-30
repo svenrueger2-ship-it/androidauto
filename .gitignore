@@ -1,8 +1,9 @@
-build/
-.gradle/
-.kotlin/
-local.properties
-keystore.properties
+# Signatur-Schlüssel und Passwörter gehören NIE ins Repo
 *.jks
-*.apk
-!update/ParkKino.apk
+*.keystore
+keystore.properties
+local.properties
+# Build-Ausgaben
+.gradle/
+build/
+app/build/

@@ -1,0 +1,23 @@
+<resources>
+    <!-- Handy-App: dunkles "Neon Glass"-Design -->
+    <style name="PkTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#FFC4B5FD</item>
+        <item name="android:colorPrimary">#FF8B5CF6</item>
+        <item name="android:colorPrimaryDark">#FF08061A</item>
+        <item name="android:windowBackground">@color/pk_bg</item>
+        <item name="android:colorControlActivated">#FFC4B5FD</item>
+        <item name="android:alertDialogTheme">@style/PkDialog</item>
+    </style>
+
+    <!-- Dialoge: abgerundete Glas-Karte, helle Schrift, violette Knöpfe -->
+    <style name="PkDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg</item>
+        <item name="android:colorAccent">#FFC4B5FD</item>
+        <item name="android:colorControlActivated">#FFC4B5FD</item>
+        <item name="android:textColorPrimary">#FFF5F3FF</item>
+        <item name="android:textColorSecondary">#FFB4AED6</item>
+        <item name="android:textColorHint">#FF7C76A3</item>
+        <item name="android:colorBackground">#FF141029</item>
+        <item name="android:backgroundDimAmount">0.7</item>
+    </style>
+</resources>
